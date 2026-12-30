@@ -8,8 +8,11 @@ CI/CD pipeline**.
 
 ## ✨ Features
 
-- **Modern design** — glassmorphism cards, gradient accents, animated blobs,
-  scroll-reveal animations, typing effect, animated counters, dark/light theme
+- **Modern design** — glassmorphism cards, gradient accents, animated aurora blobs,
+  word-by-word hero headline, floating skill orbit, tech marquee, scroll progress bar,
+  auto-hiding header, scroll-reveal with stagger, pointer-following spotlight cards,
+  3D tilt project cards, magnetic buttons, scroll-filled timeline, typing effect,
+  animated counters, dark/light theme. All motion respects `prefers-reduced-motion`.
   toggle (persisted), fully responsive with a mobile nav.
 - **Fullstack** — a static frontend plus two serverless API routes:
   - `GET /api/projects` — serves your project list from `data/projects.json`

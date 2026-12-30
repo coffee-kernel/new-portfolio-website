@@ -23,6 +23,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
     <nav class="navbar" aria-label="Primary">
@@ -54,13 +55,17 @@
       <div class="hero-bg" aria-hidden="true">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
         <div class="grid-overlay"></div>
       </div>
 
       <div class="container hero-inner">
+        <div class="hero-content">
         <p class="eyebrow reveal">Hello, I'm</p>
-        <h1 class="hero-title reveal">
-          Jose Joshua <span class="gradient-text">Quintanar</span>
+        <h1 class="hero-title">
+          <span class="word" style="--i: 0">Jose</span>
+          <span class="word" style="--i: 1">Joshua</span>
+          <span class="word gradient-text" style="--i: 2">Quintanar</span>
         </h1>
         <h2 class="hero-subtitle reveal">
           <span id="typedText"></span><span class="cursor-blink">|</span>
@@ -71,13 +76,22 @@
           with a focus on security, performance, and clean CI/CD delivery.
         </p>
         <div class="hero-actions reveal">
-          <a href="#projects" class="btn btn-primary">View My Work</a>
-          <a href="#contact" class="btn btn-outline">Get In Touch</a>
+          <a href="#projects" class="btn btn-primary" data-magnetic>View My Work</a>
+          <a href="#contact" class="btn btn-outline" data-magnetic>Get In Touch</a>
         </div>
         <div class="socials reveal">
           <a href="https://github.com/coffee-kernel/" target="_blank" aria-label="GitHub" class="social-link" data-social="github">GitHub</a>
           <a href="#" target="_blank" aria-label="LinkedIn" class="social-link" data-social="linkedin">LinkedIn</a>
           <a href="mailto:joshuaquintanar17@gmail.com" aria-label="Email" class="social-link" data-social="email">Email</a>
+        </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-orbit"></div>
+          <div class="hero-core"></div>
+          <span class="hero-chip chip-1">Angular</span>
+          <span class="hero-chip chip-2">.NET / C#</span>
+          <span class="hero-chip chip-3">PostgreSQL</span>
+          <span class="hero-chip chip-4">LLM Integration</span>
         </div>
       </div>
 
@@ -85,6 +99,24 @@
         <span></span>
       </a>
     </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-label="Technologies I work with">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Angular</span><span>.NET / C#</span><span>Node.js</span><span>PostgreSQL</span><span>AWS</span><span>Python</span><span>LLM Integration</span><span>Azure DevOps</span><span>CI/CD</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>Angular</span><span>.NET / C#</span><span>Node.js</span><span>PostgreSQL</span><span>AWS</span><span>Python</span><span>LLM Integration</span><span>Azure DevOps</span><span>CI/CD</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>Angular</span><span>.NET / C#</span><span>Node.js</span><span>PostgreSQL</span><span>AWS</span><span>Python</span><span>LLM Integration</span><span>Azure DevOps</span><span>CI/CD</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>Angular</span><span>.NET / C#</span><span>Node.js</span><span>PostgreSQL</span><span>AWS</span><span>Python</span><span>LLM Integration</span><span>Azure DevOps</span><span>CI/CD</span>
+        </div>
+      </div>
+    </div>
 
     <!-- ABOUT -->
     <section id="about" class="section">
@@ -141,7 +173,7 @@
         <p class="section-tag reveal">Skills</p>
         <h2 class="section-title reveal">Tools &amp; technologies I work with</h2>
 
-        <div class="skills-grid">
+        <div class="skills-grid" data-stagger>
           <div class="skill-card reveal">
             <h3>Frontend</h3>
             <ul class="skill-tags">
@@ -192,7 +224,7 @@
         <p class="section-tag reveal">Journey</p>
         <h2 class="section-title reveal">Experience &amp; growth</h2>
 
-        <div class="timeline">
+        <div class="timeline" data-timeline data-stagger>
           <div class="timeline-item reveal">
             <div class="timeline-dot"></div>
             <div class="timeline-content">
