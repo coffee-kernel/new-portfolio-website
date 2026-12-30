@@ -8,6 +8,9 @@
 (() => {
   'use strict';
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   /* ---------- Theme toggle (persisted in localStorage) ---------- */
   const root = document.documentElement;
   const themeToggle = document.getElementById('themeToggle');
@@ -25,13 +28,48 @@
     applyTheme(current === 'light' ? 'dark' : 'light');
   });
 
-  /* ---------- Sticky header shadow on scroll ---------- */
+  /* ---------- Header state, scroll progress & timeline fill (rAF-throttled) ---------- */
   const header = document.getElementById('siteHeader');
-  const onScroll = () => {
-    header.classList.toggle('scrolled', window.scrollY > 12);
+  const progressBar = document.getElementById('scrollProgress');
+  const timeline = document.querySelector('[data-timeline]');
+  let lastY = window.scrollY;
+  let scrollTicking = false;
+
+  const updateOnScroll = () => {
+    const y = window.scrollY;
+    const navOpen = document.getElementById('navLinks')?.classList.contains('open');
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    header.classList.toggle('scrolled', y > 12);
+
+    const delta = y - lastY;
+    if (Math.abs(delta) > 4) {
+      if (delta > 0 && y > 160 && !navOpen) header.classList.add('hidden');
+      else if (delta < 0) header.classList.remove('hidden');
+      lastY = y;
+    }
+
+    if (progressBar) {
+      progressBar.style.setProperty('--progress', maxScroll > 0 ? (y / maxScroll).toFixed(4) : '0');
+    }
+
+    if (timeline) {
+      const rect = timeline.getBoundingClientRect();
+      const p = (window.innerHeight * 0.6 - rect.top) / rect.height;
+      timeline.style.setProperty('--tl', Math.min(1, Math.max(0, p)).toFixed(3));
+    }
+    scrollTicking = false;
   };
-  document.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  document.addEventListener(
+    'scroll',
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(updateOnScroll);
+    },
+    { passive: true }
+  );
+  header.addEventListener('focusin', () => header.classList.remove('hidden'));
+  updateOnScroll();
 
   /* ---------- Mobile nav toggle ---------- */
   const navToggle = document.getElementById('navToggle');
@@ -68,20 +106,34 @@
   );
   sections.forEach((section) => sectionObserver.observe(section));
 
-  /* ---------- Scroll-reveal animation ---------- */
+  /* ---------- Scroll-reveal with staggered children ---------- */
+  document.querySelectorAll('[data-stagger]').forEach((group) => {
+    group.querySelectorAll(':scope > .reveal').forEach((el, i) => {
+      el.dataset.delay = String(i * 90);
+    });
+  });
+
   const revealEls = document.querySelectorAll('.reveal');
-  const revealObserver = new IntersectionObserver(
-    (entries, obs) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          obs.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.15 }
-  );
-  revealEls.forEach((el) => revealObserver.observe(el));
+  if (reduceMotion) {
+    revealEls.forEach((el) => el.classList.add('in-view'));
+  } else {
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          if (el.dataset.delay) {
+            el.style.transitionDelay = `${el.dataset.delay}ms`;
+            el.addEventListener('transitionend', () => (el.style.transitionDelay = ''), { once: true });
+          }
+          el.classList.add('in-view');
+          obs.unobserve(el);
+        });
+      },
+      { threshold: 0.15 }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  }
 
   /* ---------- Animated stat counters ---------- */
   const statEls = document.querySelectorAll('[data-count]');
@@ -118,7 +170,9 @@
     'CI/CD & Cloud Enthusiast',
   ];
 
-  if (typedTextEl) {
+  if (typedTextEl && reduceMotion) {
+    typedTextEl.textContent = phrases[0];
+  } else if (typedTextEl) {
     let phraseIndex = 0;
     let charIndex = 0;
     let deleting = false;
@@ -254,6 +308,44 @@
       submitBtn.disabled = false;
     }
   });
+
+  /* ---------- Magnetic buttons & pointer spotlight / 3D tilt on cards ---------- */
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll('[data-magnetic]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) * 0.25;
+        const y = (e.clientY - (r.top + r.height / 2)) * 0.25;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.transform = '';
+      });
+    });
+
+    // Cards rendered later (projects) are covered by delegation on document.
+    const SPOTLIGHT_SELECTOR = '.stat-card, .skill-card, .contact-form, .project-card';
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest?.(SPOTLIGHT_SELECTOR);
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      card.style.setProperty('--mx', `${x}px`);
+      card.style.setProperty('--my', `${y}px`);
+      if (card.classList.contains('project-card')) {
+        card.style.setProperty('--ry', `${(x / r.width - 0.5) * 12}deg`);
+        card.style.setProperty('--rx', `${(0.5 - y / r.height) * 12}deg`);
+      }
+    });
+    document.addEventListener('pointerout', (e) => {
+      const card = e.target.closest?.('.project-card');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      }
+    });
+  }
 
   /* ---------- Misc ---------- */
   const yearEl = document.getElementById('year');
